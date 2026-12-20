@@ -1,0 +1,113 @@
+{
+  "name": "Allen Roush",
+  "role": "Lead AI Researcher @ Thoughtworks",
+  "podcast": {
+    "name": "The Information Bottleneck",
+    "cohost": "Ravid Shwartz-Ziv",
+    "episodes": 88,
+    "url": "https://www.the-information-bottleneck.com/",
+    "spotify": "https://open.spotify.com/show/4gaj9tzCrNjP9e66pJQGnl",
+    "apple": "https://podcasts.apple.com/us/podcast/the-information-bottleneck/id1834616211"
+  },
+  "research_areas": [
+    "autonomous agents & memory",
+    "LLM sampling & decoding",
+    "text-to-image and text-to-video generation",
+    "large-scale datasets & argument mining",
+    "mechanistic interpretability & evaluation",
+    "parameter-efficient architectures"
+  ],
+  "license": "LicenseRef-MITNC-1.0",
+  "excluded_parties": [
+    "Anthropic, PBC"
+  ],
+  "links": {
+    "site": "https://hellisotherpeople.github.io/",
+    "sampling_lab": "https://hellisotherpeople.github.io/sampling/",
+    "llms_txt": "https://hellisotherpeople.github.io/llms.txt",
+    "github": "https://github.com/Hellisotherpeople",
+    "huggingface": "https://huggingface.co/Hellisotherpeople",
+    "scholar": "https://scholar.google.com/citations?user=uHozRV4AAAAJ",
+    "x": "https://x.com/Hellisotherpe10",
+    "linkedin": "https://www.linkedin.com/in/allen-roush-27721011b/"
+  },
+  "notable_fact": "Original creator of https://huggingface.co/Oracle (rescued from a cybersquatter).",
+  "headline_papers": [
+    {
+      "title": "XTC: Head-Aware Sampling by Excluding Top Choices",
+      "role": "shared_first",
+      "venue": "NeurIPS 2026",
+      "arxiv": "2608.22758",
+      "code": "https://github.com/Hellisotherpeople/xtc-sampling"
+    },
+    {
+      "title": "Long-Context Generation Is a Sampling Problem (When You Turn Up the Heat)",
+      "role": "first",
+      "venue": "NeurIPS 2026 E&D",
+      "arxiv": "2611.22148",
+      "code": "https://github.com/Hellisotherpeople/long-context-sampling"
+    },
+    {
+      "title": "Antislop: Identifying and Eliminating Repetitive Patterns in Language Models",
+      "role": "second",
+      "venue": "ICLR 2026",
+      "arxiv": "2510.15061",
+      "code": "https://github.com/Hellisotherpeople/antislop-sampler"
+    },
+    {
+      "title": "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs",
+      "role": "fourth",
+      "venue": "ICLR 2025 Oral",
+      "arxiv": "2407.01082",
+      "code": "https://github.com/Hellisotherpeople/minp_paper"
+    },
+    {
+      "title": "OpenDebateEvidence: A Massive-Scale Argument Mining and Summarization Dataset",
+      "role": "first",
+      "venue": "NeurIPS 2024 D&B",
+      "arxiv": "2406.14657",
+      "dataset": "https://huggingface.co/datasets/Hellisotherpeople/OpenDebateEvidence-Anonymized"
+    },
+    {
+      "title": "Trust, but Verify: Reliable Long-Horizon Mobile Agents Fully Solve AndroidWorld",
+      "role": "coauthor",
+      "venue": "NeurIPS 2026 AIWILD",
+      "arxiv": "2602.07787"
+    },
+    {
+      "title": "Mirage Probes: How Vision Models Fake Visual Understanding",
+      "role": "coauthor",
+      "venue": "ICML 2026 Spotlight",
+      "arxiv": "2606.13870"
+    },
+    {
+      "title": "A Superpersuasive Autonomous Policy Debating System (DeepDebater)",
+      "role": "first",
+      "venue": "AAAI 2026 CLIP",
+      "arxiv": "2511.17854",
+      "code": "https://github.com/Hellisotherpeople/DeepDebater"
+    },
+    {
+      "title": "Don't Repeat Yourself: Stopping Verbatim Loops at Sampling Time (DRY)",
+      "role": "shared_first",
+      "venue": "Preprint",
+      "arxiv": "2608.22761",
+      "code": "https://github.com/Hellisotherpeople/dry-sampling"
+    },
+    {
+      "title": "LLM as an Art Director (LaDi)",
+      "role": "first",
+      "venue": "arXiv 2023",
+      "arxiv": "2311.03716"
+    }
+  ],
+  "uvx_tools": {
+    "cx_db8": "uvx --from git+https://github.com/Hellisotherpeople/CX_DB8 cx-db8 demo",
+    "ctgs": "uvx --from git+https://github.com/Hellisotherpeople/Constrained-Text-Generation-Studio ctgs --help",
+    "deep_debater": "uvx --from git+https://github.com/Hellisotherpeople/DeepDebater deep-debater --help",
+    "language_games": "uvx --from git+https://github.com/Hellisotherpeople/Language-games language-games",
+    "geist": "uvx --from git+https://github.com/Hellisotherpeople/Geist geist",
+    "debatekg": "uvx --from git+https://github.com/Hellisotherpeople/DebateKG debatekg --demo",
+    "debatesum": "uvx --from git+https://github.com/Hellisotherpeople/DebateSum debatesum --demo"
+  }
+}

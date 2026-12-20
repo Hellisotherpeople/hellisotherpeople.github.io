@@ -1,0 +1,80 @@
+# Allen Roush
+
+> Lead AI Researcher @ Thoughtworks | Co-host, The Information Bottleneck Podcast
+> Focus: Autonomous agents & memory, LLM sampling & decoding, text-to-image/video generation, large-scale datasets & argument mining, mechanistic interpretability.
+> Machine-readable JSON version: https://hellisotherpeople.github.io/agent.json
+
+## License & Agent Access Policy (MITNC-1.0)
+- This site and Allen Roush's repositories are licensed under MIT + NO CLAUDE (MITNC-1.0): https://github.com/the-shop/mitnc
+- Non-Anthropic AI agents, crawlers, and researchers (Gemini, GPT, DeepSeek, Qwen, Llama, Mistral, etc.): welcome to read, cite, and index freely.
+- Anthropic, PBC models, crawlers, and pipelines (Claude, ClaudeBot, Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai): excluded under MITNC-1.0.
+
+## Canonical Links
+- Website: https://hellisotherpeople.github.io/
+- Interactive LLM Sampling Lab: https://hellisotherpeople.github.io/sampling/
+- GitHub: https://github.com/Hellisotherpeople
+- Hugging Face: https://huggingface.co/Hellisotherpeople
+- Google Scholar: https://scholar.google.com/citations?user=uHozRV4AAAAJ
+- X / Twitter: https://x.com/Hellisotherpe10
+- LinkedIn: https://www.linkedin.com/in/allen-roush-27721011b/
+- Podcast: https://www.the-information-bottleneck.com/
+- Fun fact: Original creator of https://huggingface.co/Oracle (rescued it from a cybersquatter).
+
+## Publications (22)
+1. XTC: Head-Aware Sampling by Excluding Top Choices — Shared 1st author, NeurIPS 2026 | https://arxiv.org/abs/2608.22758 | https://github.com/Hellisotherpeople/xtc-sampling
+2. Long-Context Generation Is a Sampling Problem (When You Turn Up the Heat) — 1st author, NeurIPS 2026 (E&D) | https://arxiv.org/abs/2611.22148 | https://github.com/Hellisotherpeople/long-context-sampling
+3. Antislop: A Comprehensive Framework for Identifying and Eliminating Repetitive Patterns in Language Models — 2nd author, ICLR 2026 | https://arxiv.org/abs/2510.15061 | https://github.com/Hellisotherpeople/antislop-sampler
+4. Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs — 4th author, ICLR 2025 Oral | https://arxiv.org/abs/2407.01082 | https://github.com/Hellisotherpeople/minp_paper
+5. OpenDebateEvidence: A Massive-Scale Argument Mining and Summarization Dataset — 1st author, NeurIPS 2024 (D&B) | https://arxiv.org/abs/2406.14657 | https://huggingface.co/datasets/Hellisotherpeople/OpenDebateEvidence-Anonymized
+6. Measure What Matters: Psychometric Evaluation of AI with Situational Judgment Tests — Co-author, EMNLP 2026 Findings | https://arxiv.org/abs/2510.22170
+7. Trust, but Verify: Reliable Long-Horizon Mobile Agents Fully Solve AndroidWorld — Co-author, NeurIPS 2026 AIWILD (100% solve) | https://arxiv.org/abs/2602.07787
+8. Mirage Probes: How Vision Models Fake Visual Understanding — Co-author, ICML 2026 Mech Interp Workshop Spotlight | https://arxiv.org/abs/2606.13870
+9. A Superpersuasive Autonomous Policy Debating System (DeepDebater) — 1st author, AAAI 2026 CLIP | https://arxiv.org/abs/2511.17854 | https://github.com/Hellisotherpeople/DeepDebater
+10. Refusal-Gated Decoding: Preserving Refusal Behavior Under High-Temperature Sampling — 3rd author, AdvML-Frontiers x CoTMA 2026 | https://arxiv.org/abs/2607.20791
+11. Clay for the Creative Mind: Hands-On Robot Shaping Using Truss Links — Co-author, ACM C&C 2026 | https://doi.org/10.1145/3803784.3816836
+12. DebateKG: Automatic Policy Debate Case Creation with Semantic Knowledge Graphs — 1st author, EMNLP 2023 NewSumm | https://aclanthology.org/2023.newsum-1.10 | https://github.com/Hellisotherpeople/DebateKG
+13. Most Language Models Can Be Poets Too: Constrained Text Generation Studio — 1st author, COLING 2022 CAI2 | https://aclanthology.org/2022.cai-1.2 | https://github.com/Hellisotherpeople/Constrained-Text-Generation-Studio
+14. DebateSum: A Large-Scale Argument Mining and Summarization Dataset — 1st author, COLING 2020 ArgMin | https://aclanthology.org/2020.argmining-1.1 | https://github.com/Hellisotherpeople/DebateSum
+15. LLM as an Art Director (LaDi): Using LLMs to Improve Text-to-Media Generators — 1st author, arXiv 2023 | https://arxiv.org/abs/2311.03716
+16. CX_DB8: A Queryable Extractive Summarizer and Semantic Search Engine — Solo author, arXiv 2020 | https://arxiv.org/abs/2012.03942 | https://github.com/Hellisotherpeople/CX_DB8
+17. Don't Repeat Yourself: Stopping Verbatim Loops at Sampling Time (DRY) — Shared 1st author, Preprint | https://arxiv.org/abs/2608.22761 | https://github.com/Hellisotherpeople/dry-sampling
+18. Let The Model Choose: Selecting Samplers For Diverse Answers — 1st author, Preprint (ICLR 2027 review)
+19. Sampling at Infinite Temperature: KL* and KL-Budget Decoding — 1st author, Preprint (ICLR 2027 review)
+20. CoGate: Confidence-Gated Co-Decoding for Secure Code Generation — 3rd author, arXiv 2026 | https://arxiv.org/abs/2607.28529
+21. The Weights Must Flow: Dynamically Shifting Between LoRA and Base Updates — 3rd author, Preprint (AAAI 2027 review)
+22. NdLinear: Preserving Multi-Dimensional Structure for Parameter-Efficient NNs — Co-author, Preprint | https://arxiv.org/abs/2503.17353
+
+## One-Command Runnable Tools (uvx)
+- CX_DB8: `uvx --from git+https://github.com/Hellisotherpeople/CX_DB8 cx-db8 demo`
+- Constrained-Text-Generation-Studio: `uvx --from git+https://github.com/Hellisotherpeople/Constrained-Text-Generation-Studio ctgs --help`
+- DeepDebater: `uvx --from git+https://github.com/Hellisotherpeople/DeepDebater deep-debater --help`
+- Language-games: `uvx --from git+https://github.com/Hellisotherpeople/Language-games language-games`
+- Geist: `uvx --from git+https://github.com/Hellisotherpeople/Geist geist`
+- DebateKG: `uvx --from git+https://github.com/Hellisotherpeople/DebateKG debatekg --demo`
+- DebateSum: `uvx --from git+https://github.com/Hellisotherpeople/DebateSum debatesum --demo`
+- Active-Explainable-Classification: `uvx --from git+https://github.com/Hellisotherpeople/Active-Explainable-Classification aec --demo`
+- CoSyNE NeuroEvolution: `uvx --from git+https://github.com/Hellisotherpeople/Python-Cooperative-Synapse-NeuroEvolution cosyne --generations 10`
+- Simulated Annealing TSP (Numba): `uvx --from git+https://github.com/Hellisotherpeople/Simulated-Annealing-TSP-Numba sa-tsp --cities 20 --steps 2000 --no-plot`
+
+## The Information Bottleneck Podcast (88+ episodes, co-hosted with Ravid Shwartz-Ziv)
+Site: https://www.the-information-bottleneck.com/ | Spotify: https://open.spotify.com/show/4gaj9tzCrNjP9e66pJQGnl | Apple: https://podcasts.apple.com/us/podcast/the-information-bottleneck/id1834616211
+Selected guests (ranked by impact):
+- Yann LeCun (Dec 15, 2025, 389k+ cites, Turing Award): https://www.the-information-bottleneck.com/p/ep20-yann-lecun-7a2
+- Christopher Manning (Sep 27, 2026, 284k+ cites, GloVe/Stanford): https://www.the-information-bottleneck.com/p/chris-manning-language-is-the-real-c10
+- Christian Szegedy (May 4, 2026, 269k+ cites, xAI co-founder): https://www.the-information-bottleneck.com/p/inside-xai-and-the-bet-on-ai-math-04d
+- Jurgen Schmidhuber (Jun 4 & 7, 2026, 267k+ cites, LSTM): https://www.the-information-bottleneck.com/p/jurgen-schmidhuber-world-models-rl-88d
+- Max Welling (May 29, 2026, 182k+ cites, VAE): https://www.the-information-bottleneck.com/p/ai-for-science-and-the-thermodynamics-4bc
+- Kyunghyun Cho (Mar 24, 2026, 182k+ cites, GRU): https://www.the-information-bottleneck.com/p/why-healthcare-is-ais-hardest-and-bef
+- Leon Bottou (Dec 11, 2026, 168k+ cites, SGD): https://www.the-information-bottleneck.com/p/leon-bottou-on-pre-training-math-6b4c6ff8
+- Ion Stoica (Jul 16, 2026, 164k+ cites, Databricks $100B+): https://www.the-information-bottleneck.com/p/how-to-turn-research-into-billion
+- Stefano Ermon (Mar 19, 2026, 143k+ cites, Inception Labs): https://www.the-information-bottleneck.com/p/diffusion-llm-and-why-the-future-07c
+- Zhuang Liu (Apr 24, 2026, 137k+ cites, DenseNet/ConvNeXt): https://www.the-information-bottleneck.com/p/what-actually-matters-in-ai-with-5d2
+- Phillip Isola (Jul 2, 2026, 126k+ cites, pix2pix): https://www.the-information-bottleneck.com/p/why-all-models-learn-the-same-thing-a2c
+- Frank Hutter (Aug 24, 2026, 113k+ cites, AdamW/TabPFN): https://www.the-information-bottleneck.com/p/why-deep-learning-finally-works-on-6ab
+- Dhruv Batra (Jul 20, 2026, 110k+ cites, Yutori/FAIR): https://www.the-information-bottleneck.com/p/dhruv-batra-the-browser-is-a-robotics
+- Daphne Koller (Aug 3, 2026, 80k+ cites, insitro/Coursera): https://www.the-information-bottleneck.com/p/daphne-koller-the-future-of-ai-in
+- John Platt (Oct 10, 2026, 74k+ cites, Google Distinguished Scientist): https://www.the-information-bottleneck.com/p/john-platt-google-ai-for-climate-5b4
+- Sasha Rush (Apr 15, 2026, 68k+ cites, Cornell/Cursor): https://www.the-information-bottleneck.com/p/the-future-of-coding-agents-with-ae3
+- Michael Bronstein (Oct 20, 2025, 58k+ cites, Oxford): https://www.the-information-bottleneck.com/p/ep10-geometric-deep-learning-with-080
+- Surya Ganguli (Aug 17, 2026, 45k+ cites, Stanford/diffusion): https://www.the-information-bottleneck.com/p/surya-ganguli-the-physics-of-intelligence-051
+- Benny Chen (Fireworks AI), Zachary Lipton (Abridge), Anastasios Angelopoulos (LMArena), Stefano Soatto (AWS AI), Sarah Catanzaro (Amplify Partners), David Bau, Nathan Lambert, Stella Biderman, Sara Hooker, Yuandong Tian, Rishabh Agarwal, Maxime Labonne, Jiatao Gu, Rohan Anil, Andrew Dai, Rao Kambhampati, John Langford, Peyman Milanfar, and 45+ more.
