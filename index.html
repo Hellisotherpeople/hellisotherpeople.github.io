@@ -120,13 +120,6 @@
     details[open] summary::before { content: "- "; }
     .dim { color: var(--dim); }
     .warn { color: var(--warn); }
-    footer {
-      margin-top: 32px;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-      font-size: 0.8rem;
-      color: var(--dim);
-    }
   </style>
 </head>
 <body>
@@ -142,8 +135,8 @@
     <span class="warn">Anthropic models excluded (MITNC-1.0).</span>
   </div>
 
-  <!-- Vectrex vector oscilloscope: logit distribution sliced by min_p vs junk tail -->
-  <svg class="scope" viewBox="0 0 640 116" role="img" aria-label="Vectrex-style vector trace of LLM token probabilities showing min_p threshold cutting the junk tail">
+  <!-- Vector oscilloscope: logit distribution sliced by min_p vs junk tail -->
+  <svg class="scope" viewBox="0 0 640 116" role="img" aria-label="Vector trace of LLM token probabilities showing min_p threshold cutting the junk tail">
     <g stroke="currentColor" opacity="0.16" stroke-width="1">
       <line x1="0" y1="29" x2="640" y2="29"/><line x1="0" y1="58" x2="640" y2="58"/><line x1="0" y1="87" x2="640" y2="87"/>
       <line x1="160" y1="0" x2="160" y2="116"/><line x1="320" y1="0" x2="320" y2="116"/><line x1="480" y1="0" x2="480" y2="116"/>
@@ -157,7 +150,7 @@
     <g fill="var(--vec)">
       <circle cx="64" cy="18" r="3"/><circle cx="96" cy="42" r="2.5"/><circle cx="132" cy="64" r="2.5"/>
     </g>
-    <text x="24" y="16" fill="var(--dim)" font-size="10" font-family="monospace">VECTREX-SCOPE // T=2.0 LOGIT TRACE</text>
+    <text x="24" y="16" fill="var(--dim)" font-size="10" font-family="monospace">T=2.0 LOGIT TRACE</text>
     <text x="410" y="69" fill="var(--warn)" font-size="10" font-family="monospace">p_min * p_max cutoff (junk tail = 0)</text>
     <text x="486" y="16" fill="var(--vec)" font-size="10" font-family="monospace"><a href="/sampling/">[LAUNCH /sampling/]</a></text>
   </svg>
@@ -221,9 +214,6 @@
     </ul>
   </details>
 
-  <footer>
-    Zero frameworks. Zero trackers. Licensed <a href="https://github.com/the-shop/mitnc">MITNC-1.0</a>. Original creator of <a href="https://huggingface.co/Oracle">huggingface.co/Oracle</a> (rescued from a cybersquatter).
-  </footer>
 
   <script>
     const b = document.getElementById("mode");
