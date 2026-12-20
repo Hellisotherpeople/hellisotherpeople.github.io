@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Sampling Lab — Allen Roush</title>
+  <meta name="description" content="Interactive visualizer comparing Top-P, Top-K, Min-P, Top-nσ, XTC, and DRY LLM decoding algorithms across high-temperature, creative, flat, and repetition-loop regimes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-alt: #f3f1ec;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e2dc;
+      --kept: #0f766e;
+      --kept-bg: rgba(15, 118, 110, 0.14);
+      --cut: #d4d4d8;
+      --xtc: #d97706;
+      --dry: #dc2626;
+      --junk: #ef4444;
+      --link: #1d4ed8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1115;
+        --surface: #161920;
+        --surface-alt: #1d212b;
+        --text: #eceef2;
+        --muted: #9ca3af;
+        --border: #272c38;
+        --kept: #14b8a6;
+        --kept-bg: rgba(20, 184, 166, 0.16);
+        --cut: #333947;
+        --xtc: #f59e0b;
+        --dry: #f87171;
+        --junk: #fb7185;
+        --link: #60a5fa;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #161920;
+      --surface-alt: #1d212b;
+      --text: #eceef2;
+      --muted: #9ca3af;
+      --border: #272c38;
+      --kept: #14b8a6;
+      --kept-bg: rgba(20, 184, 166, 0.16);
+      --cut: #333947;
+      --xtc: #f59e0b;
+      --dry: #f87171;
+      --junk: #fb7185;
+      --link: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 72px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .back { font-size: 0.88rem; font-weight: 500; color: var(--muted); }
+    .back:hover { color: var(--text); text-decoration: none; }
+    h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 3.5vw, 2.1rem); letter-spacing: -0.03em; }
+    .lead { margin: 0 0 18px; color: var(--muted); max-width: 780px; font-size: 0.95rem; }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-btn:hover { border-color: var(--kept); }
+    .preset-btn.active {
+      background: var(--kept);
+      border-color: var(--kept);
+      color: #ffffff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .ctrl { margin-bottom: 14px; }
+    .ctrl label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .ctrl .val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--kept);
+      font-weight: 600;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--kept); cursor: pointer; }
+    select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+    .toggle-row input { accent-color: var(--kept); width: 16px; height: 16px; cursor: pointer; }
+
+    .prompt-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .prompt-box .hl {
+      background: rgba(220, 38, 38, 0.18);
+      color: var(--dry);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-family: 'JetBrains Mono', monospace; font-size: 1.18rem; font-weight: 600; margin-top: 2px; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .bars { display: flex; flex-direction: column; gap: 6px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 122px 1fr 118px;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .tok {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tok-badge {
+      font-size: 0.66rem;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .b-junk { background: rgba(239, 68, 68, 0.16); color: var(--junk); }
+    .b-loop { background: rgba(220, 38, 38, 0.18); color: var(--dry); }
+    .b-cliche { background: rgba(217, 119, 6, 0.18); color: var(--xtc); }
+
+    .track {
+      position: relative;
+      height: 22px;
+      background: var(--surface-alt);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .raw-fill {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      background: var(--cut);
+      opacity: 0.55;
+    }
+    .post-fill {
+      position: absolute;
+      top: 3px; left: 0; bottom: 3px;
+      border-radius: 3px;
+      transition: width 0.15s ease;
+    }
+    .nums {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .nums strong { color: var(--text); }
+
+    .compare-box {
+      margin-top: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+    }
+    .roll-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .action-btn {
+      background: var(--kept);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .action-btn.sec {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .roll-out {
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .papers {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+    }
+    .paper-card strong { display: block; margin-bottom: 3px; font-size: 0.86rem; }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 96px 1fr 94px; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="back" href="../">&larr; Allen Roush</a>
+      <button class="preset-btn" id="themeBtn" type="button" style="padding:4px 10px;font-size:0.8rem;">Theme</button>
+    </header>
+
+    <h1>Interactive LLM Sampling Lab</h1>
+    <p class="lead">
+      The sampler is a free, zero-retraining lever on LLM quality. Compare <strong>Top-P</strong>, <strong>Top-K</strong>, <strong>Min-P</strong> (ICLR '25 Oral), <strong>Top-n&sigma;</strong> (NeurIPS '26), <strong>XTC</strong> (NeurIPS '26), and <strong>DRY</strong> on realistic next-token logit distributions.
+    </p>
+
+    <div class="presets" id="presets">
+      <button class="preset-btn active" data-preset="top_p_collapse" type="button">1. Why Top-P Collapses at T=2.0</button>
+      <button class="preset-btn" data-preset="min_p_adaptive" type="button">2. Min-P Adaptive Cutoff at T=2.0</button>
+      <button class="preset-btn" data-preset="xtc_creative" type="button">3. XTC Breaking Clich&eacute; Head</button>
+      <button class="preset-btn" data-preset="dry_loop" type="button">4. DRY Killing a Verbatim Loop</button>
+      <button class="preset-btn" data-preset="top_nsigma" type="button">5. Top-n&sigma; Stability at T=2.0</button>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Controls</h2>
+
+        <div class="ctrl">
+          <label for="regime">Token Distribution Regime</label>
+          <select id="regime">
+            <option value="factual">High-Confidence Factual (steep peak + junk tail)</option>
+            <option value="creative">Creative Branch Point (multi-modal cliché head)</option>
+            <option value="flat">Flat / High-Entropy Continuation</option>
+            <option value="loop">Verbatim Repetition Loop (7-token suffix match)</option>
+          </select>
+        </div>
+
+        <div class="ctrl">
+          <label>Temperature <code>T</code> <span class="val" id="vT">2.00</span></label>
+          <input type="range" id="sT" min="0.1" max="3.0" step="0.05" value="2.0">
+        </div>
+
+        <div class="ctrl">
+          <label for="truncMode">Truncation Sampler</label>
+          <select id="truncMode">
+            <option value="none">None (Raw Softmax)</option>
+            <option value="top_p" selected>Top-P (Nucleus)</option>
+            <option value="top_k">Top-K</option>
+            <option value="min_p">Min-P (p_min &times; p_max)</option>
+            <option value="top_nsigma">Top-n&sigma; (logit &ge; max - n&sigma;)</option>
+          </select>
+        </div>
+
+        <div class="ctrl" id="gTopP">
+          <label><code>top_p</code> <span class="val" id="vTopP">0.90</span></label>
+          <input type="range" id="sTopP" min="0.10" max="1.00" step="0.01" value="0.90">
+        </div>
+        <div class="ctrl" id="gTopK" style="display:none">
+          <label><code>top_k</code> <span class="val" id="vTopK">8</span></label>
+          <input type="range" id="sTopK" min="1" max="16" step="1" value="8">
+        </div>
+        <div class="ctrl" id="gMinP" style="display:none">
+          <label><code>min_p</code> <span class="val" id="vMinP">0.10</span></label>
+          <input type="range" id="sMinP" min="0.01" max="0.50" step="0.01" value="0.10">
+        </div>
+        <div class="ctrl" id="gNSigma" style="display:none">
+          <label><code>n&sigma;</code> <span class="val" id="vNSigma">1.00</span></label>
+          <input type="range" id="sNSigma" min="0.20" max="3.00" step="0.05" value="1.00">
+        </div>
+
+        <div class="toggle-row">
+          <span>Enable <strong>XTC</strong> (Exclude Top Choices)</span>
+          <input type="checkbox" id="cXTC">
+        </div>
+        <div id="gXTC" style="display:none;padding-top:8px;">
+          <div class="ctrl">
+            <label>XTC threshold <code>t</code> <span class="val" id="vXtcT">0.10</span></label>
+            <input type="range" id="sXtcT" min="0.02" max="0.40" step="0.01" value="0.10">
+          </div>
+          <div class="ctrl">
+            <label>XTC probability <code>&rho;</code> <span class="val" id="vXtcP">0.50</span></label>
+            <input type="range" id="sXtcP" min="0.00" max="1.00" step="0.05" value="0.50">
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span>Enable <strong>DRY</strong> (Don't Repeat Yourself)</span>
+          <input type="checkbox" id="cDRY">
+        </div>
+        <div id="gDRY" style="display:none;padding-top:8px;">
+          <div class="ctrl">
+            <label>DRY multiplier <span class="val" id="vDryM">0.80</span></label>
+            <input type="range" id="sDryM" min="0.10" max="2.50" step="0.05" value="0.80">
+          </div>
+          <div class="ctrl">
+            <label>DRY base <span class="val" id="vDryB">1.75</span></label>
+            <input type="range" id="sDryB" min="1.10" max="3.00" step="0.05" value="1.75">
+          </div>
+          <div class="ctrl">
+            <label>Allowed length <span class="val" id="vDryL">2</span></label>
+            <input type="range" id="sDryL" min="1" max="6" step="1" value="2">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Next-Token Probability Distribution</h2>
+        <div class="prompt-box" id="promptBox"></div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">Candidates Kept</div>
+            <div class="kpi-val" id="kCand">-</div>
+            <div class="kpi-sub">out of 16 tokens</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Junk Tail Admitted</div>
+            <div class="kpi-val" id="kJunk">-</div>
+            <div class="kpi-sub">mass on implausible tokens</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Effective Entropy</div>
+            <div class="kpi-val" id="kEnt">-</div>
+            <div class="kpi-sub" id="kPpl">PPL -</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Top-1 Mass</div>
+            <div class="kpi-val" id="kTop1">-</div>
+            <div class="kpi-sub">post-sampler concentration</div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><span class="dot" style="background:var(--cut)"></span>Raw Softmax (at T)</span>
+          <span><span class="dot" style="background:var(--kept)"></span>Kept Post-Sampler</span>
+          <span><span class="dot" style="background:var(--xtc)"></span>XTC Excluded Head</span>
+          <span><span class="dot" style="background:var(--dry)"></span>DRY Penalized Repeat</span>
+        </div>
+
+        <div class="bars" id="bars"></div>
+
+        <div class="compare-box" id="compareBox"></div>
+
+        <div class="roll-row">
+          <button class="action-btn" id="roll1" type="button">Sample 1 Token</button>
+          <button class="action-btn sec" id="roll100" type="button">Monte Carlo 100&times;</button>
+        </div>
+        <div class="roll-out" id="rollOut">Click "Sample 1 Token" or "Monte Carlo 100&times;" to roll from the post-sampler distribution.</div>
+      </div>
+    </div>
+
+    <div class="papers">
+      <div class="paper-card">
+        <strong>Min-P Sampling (ICLR '25 Oral)</strong>
+        Dynamic cutoff <code>p &ge; p_min &middot; p_max</code> scales with model confidence. <a href="https://arxiv.org/abs/2407.01082">arXiv</a> &middot; <a href="https://github.com/Hellisotherpeople/minp_paper">Code</a>
+      </div>
+      <div class="paper-card">
+        <strong>Long-Context Sampling (NeurIPS '26)</strong>
+        At T=2, <code>top_p</code>/<code>top_k</code> solve 0/100 SWE-bench issues; <code>top-n&sigma;</code> solves 46&ndash;62. <a href="https://arxiv.org/abs/2611.22148">arXiv</a> &middot; <a href="https://github.com/Hellisotherpeople/long-context-sampling">Code</a>
+      </div>
+      <div class="paper-card">
+        <strong>XTC Sampling (NeurIPS '26)</strong>
+        Removes dominant head tokens above threshold <code>t</code> with prob <code>&rho;</code>, keeping the weakest plausible choice. <a href="https://arxiv.org/abs/2608.22758">arXiv</a> &middot; <a href="https://github.com/Hellisotherpeople/xtc-sampling">Code</a>
+      </div>
+      <div class="paper-card">
+        <strong>DRY Sampling (Preprint)</strong>
+        Exponentially penalizes only tokens extending an exact suffix repeat. <a href="https://arxiv.org/abs/2608.22761">arXiv</a> &middot; <a href="https://github.com/Hellisotherpeople/dry-sampling">Code</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const REGIMES = {
+      factual: {
+        prompt: 'Context: <span>"The capital of France is ___"</span>',
+        tokens: [
+          { t: " Paris", z: 14.2, tag: "ok" },
+          { t: " located", z: 7.4, tag: "ok" },
+          { t: " the", z: 6.8, tag: "ok" },
+          { t: " famously", z: 6.1, tag: "ok" },
+          { t: " France", z: 5.5, tag: "junk" },
+          { t: " Lyon", z: 5.1, tag: "junk" },
+          { t: " 1994", z: 4.8, tag: "junk" },
+          { t: " banana", z: 4.6, tag: "junk" },
+          { t: " syntax", z: 4.5, tag: "junk" },
+          { t: " purple", z: 4.4, tag: "junk" },
+          { t: " \\n\\n###", z: 4.3, tag: "junk" },
+          { t: " toaster", z: 4.2, tag: "junk" },
+          { t: " qubit", z: 4.1, tag: "junk" },
+          { t: " @@@", z: 4.0, tag: "junk" },
+          { t: " gravel", z: 3.9, tag: "junk" },
+          { t: " 7812", z: 3.8, tag: "junk" },
+        ]
+      },
+      creative: {
+        prompt: 'Context: <span>"She pushed open the rusted iron door and saw ___"</span>',
+        tokens: [
+          { t: " a", z: 11.4, tag: "cliche" },
+          { t: " the", z: 11.0, tag: "cliche" },
+          { t: " rows", z: 10.3, tag: "ok" },
+          { t: " nothing", z: 9.9, tag: "ok" },
+          { t: " candlelight", z: 9.4, tag: "ok" },
+          { t: " blueprints", z: 8.8, tag: "ok" },
+          { t: " her", z: 8.2, tag: "ok" },
+          { t: " snow", z: 7.5, tag: "ok" },
+          { t: " stairs", z: 7.0, tag: "ok" },
+          { t: " static", z: 6.2, tag: "ok" },
+          { t: " HTTP", z: 4.6, tag: "junk" },
+          { t: " 0xFF", z: 4.3, tag: "junk" },
+          { t: " spreadsheet", z: 4.1, tag: "junk" },
+          { t: " semicolon", z: 3.9, tag: "junk" },
+          { t: " tariff", z: 3.7, tag: "junk" },
+          { t: " kubectl", z: 3.5, tag: "junk" },
+        ]
+      },
+      flat: {
+        prompt: 'Context: <span>"For our next experiment, we could test ___"</span>',
+        tokens: [
+          { t: " scaling", z: 9.8, tag: "ok" },
+          { t: " quantization", z: 9.5, tag: "ok" },
+          { t: " routing", z: 9.3, tag: "ok" },
+          { t: " synthetic", z: 9.1, tag: "ok" },
+          { t: " retrieval", z: 8.9, tag: "ok" },
+          { t: " pruning", z: 8.7, tag: "ok" },
+          { t: " distillation", z: 8.4, tag: "ok" },
+          { t: " speculative", z: 8.1, tag: "ok" },
+          { t: " curriculum", z: 7.7, tag: "ok" },
+          { t: " MoE", z: 7.4, tag: "ok" },
+          { t: " eggplant", z: 4.2, tag: "junk" },
+          { t: " trombone", z: 4.0, tag: "junk" },
+          { t: " 99912", z: 3.9, tag: "junk" },
+          { t: " fjord", z: 3.7, tag: "junk" },
+          { t: " </xml>", z: 3.6, tag: "junk" },
+          { t: " origami", z: 3.4, tag: "junk" },
+        ]
+      },
+      loop: {
+        prompt: 'Context: <span>"...<span class="hl">and the wind howled through the</span> pines, <span class="hl">and the wind howled through the</span> ___"</span>',
+        tokens: [
+          { t: " pines", z: 13.6, tag: "loop", matchLen: 7 },
+          { t: " trees", z: 10.6, tag: "ok", matchLen: 1 },
+          { t: " valley", z: 10.1, tag: "ok", matchLen: 1 },
+          { t: " rafters", z: 9.7, tag: "ok", matchLen: 1 },
+          { t: " dark", z: 9.3, tag: "ok", matchLen: 1 },
+          { t: " canyon", z: 8.9, tag: "ok", matchLen: 1 },
+          { t: " broken", z: 8.4, tag: "ok", matchLen: 1 },
+          { t: " ridge", z: 8.0, tag: "ok", matchLen: 1 },
+          { t: " shutters", z: 7.5, tag: "ok", matchLen: 1 },
+          { t: " gorge", z: 7.0, tag: "ok", matchLen: 1 },
+          { t: " pines,", z: 6.8, tag: "loop", matchLen: 7 },
+          { t: " JSON", z: 4.1, tag: "junk", matchLen: 0 },
+          { t: " 404", z: 3.9, tag: "junk", matchLen: 0 },
+          { t: " widget", z: 3.7, tag: "junk", matchLen: 0 },
+          { t: " chmod", z: 3.5, tag: "junk", matchLen: 0 },
+          { t: " null", z: 3.3, tag: "junk", matchLen: 0 },
+        ]
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    const themeBtn = $("themeBtn");
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      try { localStorage.setItem("ar-theme", t); } catch (e) {}
+      themeBtn.textContent = t === "dark" ? "Light" : "Dark";
+    }
+    try {
+      const saved = localStorage.getItem("ar-theme");
+      if (saved) setTheme(saved);
+      else themeBtn.textContent = window.matchMedia("(prefers-color-scheme: dark)").matches ? "Light" : "Dark";
+    } catch (e) {}
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      setTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    function softmax(logits) {
+      const mx = Math.max(...logits);
+      const exps = logits.map(v => v === -Infinity ? 0 : Math.exp(v - mx));
+      const sum = exps.reduce((a, b) => a + b, 0) || 1;
+      return exps.map(e => e / sum);
+    }
+
+    function compute(state) {
+      const reg = REGIMES[state.regime];
+      const baseLogits = reg.tokens.map(tok => tok.z);
+      const rawProbs = softmax(baseLogits.map(z => z / state.T));
+
+      // Step 1: DRY penalty on raw logits before temperature (exact DRY formula)
+      const dryPenalized = new Array(reg.tokens.length).fill(false);
+      let logits = baseLogits.slice();
+      if (state.dry) {
+        logits = logits.map((z, i) => {
+          const ml = reg.tokens[i].matchLen || 0;
+          if (ml >= state.dryL) {
+            dryPenalized[i] = true;
+            const pen = state.dryM * Math.pow(state.dryB, ml - state.dryL);
+            return z - pen;
+          }
+          return z;
+        });
+      }
+
+      // Step 2: Top-n-sigma operates on pre-temperature logits (independent of T!)
+      let mask = new Array(reg.tokens.length).fill(true);
+      if (state.truncMode === "top_nsigma") {
+        const mean = logits.reduce((a, b) => a + b, 0) / logits.length;
+        const std = Math.sqrt(logits.reduce((a, b) => a + (b - mean) ** 2, 0) / logits.length) || 1;
+        const mx = Math.max(...logits);
+        const cutoff = mx - state.nSigma * std;
+        mask = logits.map(z => z >= cutoff);
+      }
+
+      // Apply temperature
+      let probs = softmax(logits.map((z, i) => mask[i] ? z / state.T : -Infinity));
+
+      // Step 3: Probability-space truncation (Top-P, Top-K, Min-P)
+      if (state.truncMode === "top_p") {
+        const idx = probs.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]);
+        let cum = 0;
+        mask = new Array(probs.length).fill(false);
+        for (const [p, i] of idx) {
+          mask[i] = true;
+          cum += p;
+          if (cum >= state.topP) break;
+        }
+      } else if (state.truncMode === "top_k") {
+        const idx = probs.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]);
+        mask = new Array(probs.length).fill(false);
+        for (let k = 0; k < Math.min(state.topK, idx.length); k++) mask[idx[k][1]] = true;
+      } else if (state.truncMode === "min_p") {
+        const pMax = Math.max(...probs);
+        const thresh = state.minP * pMax;
+        mask = probs.map(p => p >= thresh);
+      }
+
+      // Renormalize after truncation
+      let pSum = probs.reduce((a, p, i) => a + (mask[i] ? p : 0), 0) || 1;
+      probs = probs.map((p, i) => mask[i] ? p / pSum : 0);
+
+      // Step 4: XTC (expected distribution under probability rho, plus mark excluded head)
+      const xtcExcluded = new Array(probs.length).fill(false);
+      if (state.xtc) {
+        const above = probs.map((p, i) => [p, i]).filter(([p]) => p >= state.xtcT).sort((a, b) => b[0] - a[0]);
+        if (above.length >= 2) {
+          // Exclude all tokens above threshold except the weakest one above threshold
+          const toDrop = new Set(above.slice(0, above.length - 1).map(([, i]) => i));
+          toDrop.forEach(i => { xtcExcluded[i] = true; });
+          const keptSum = probs.reduce((a, p, i) => a + (toDrop.has(i) ? 0 : p), 0) || 1;
+          const xtcProbs = probs.map((p, i) => toDrop.has(i) ? 0 : p / keptSum);
+          // Expected marginal distribution = (1 - rho)*probs + rho*xtcProbs
+          probs = probs.map((p, i) => (1 - state.xtcP) * p + state.xtcP * xtcProbs[i]);
+        }
+      }
+
+      return { reg, rawProbs, probs, mask, xtcExcluded, dryPenalized };
+    }
+
+    function getState() {
+      return {
+        regime: $("regime").value,
+        T: parseFloat($("sT").value),
+        truncMode: $("truncMode").value,
+        topP: parseFloat($("sTopP").value),
+        topK: parseInt($("sTopK").value, 10),
+        minP: parseFloat($("sMinP").value),
+        nSigma: parseFloat($("sNSigma").value),
+        xtc: $("cXTC").checked,
+        xtcT: parseFloat($("sXtcT").value),
+        xtcP: parseFloat($("sXtcP").value),
+        dry: $("cDRY").checked,
+        dryM: parseFloat($("sDryM").value),
+        dryB: parseFloat($("sDryB").value),
+        dryL: parseInt($("sDryL").value, 10),
+      };
+    }
+
+    let lastResult = null;
+
+    function render() {
+      const s = getState();
+      $("vT").textContent = s.T.toFixed(2);
+      $("vTopP").textContent = s.topP.toFixed(2);
+      $("vTopK").textContent = s.topK;
+      $("vMinP").textContent = s.minP.toFixed(2);
+      $("vNSigma").textContent = s.nSigma.toFixed(2);
+      $("vXtcT").textContent = s.xtcT.toFixed(2);
+      $("vXtcP").textContent = s.xtcP.toFixed(2);
+      $("vDryM").textContent = s.dryM.toFixed(2);
+      $("vDryB").textContent = s.dryB.toFixed(2);
+      $("vDryL").textContent = s.dryL;
+
+      $("gTopP").style.display = s.truncMode === "top_p" ? "block" : "none";
+      $("gTopK").style.display = s.truncMode === "top_k" ? "block" : "none";
+      $("gMinP").style.display = s.truncMode === "min_p" ? "block" : "none";
+      $("gNSigma").style.display = s.truncMode === "top_nsigma" ? "block" : "none";
+      $("gXTC").style.display = s.xtc ? "block" : "none";
+      $("gDRY").style.display = s.dry ? "block" : "none";
+
+      const res = compute(s);
+      lastResult = res;
+      $("promptBox").innerHTML = res.reg.prompt;
+
+      const cand = res.probs.filter(p => p > 1e-6).length;
+      const junkMass = res.probs.reduce((a, p, i) => a + (res.reg.tokens[i].tag === "junk" ? p : 0), 0);
+      const ent = -res.probs.reduce((a, p) => a + (p > 1e-9 ? p * Math.log2(p) : 0), 0);
+      const top1 = Math.max(...res.probs);
+
+      $("kCand").textContent = cand;
+      $("kJunk").textContent = `${(junkMass * 100).toFixed(1)}%`;
+      $("kJunk").style.color = junkMass > 0.15 ? "var(--junk)" : "var(--kept)";
+      $("kEnt").textContent = `${ent.toFixed(2)} bits`;
+      $("kPpl").textContent = `PPL ${Math.pow(2, ent).toFixed(2)}`;
+      $("kTop1").textContent = `${(top1 * 100).toFixed(1)}%`;
+
+      const maxP = Math.max(...res.rawProbs, ...res.probs, 0.05);
+      $("bars").innerHTML = res.reg.tokens.map((tok, i) => {
+        const rp = res.rawProbs[i];
+        const pp = res.probs[i];
+        const color = res.dryPenalized[i] ? "var(--dry)" : (res.xtcExcluded[i] ? "var(--xtc)" : "var(--kept)");
+        const badge = tok.tag === "junk" ? `<span class="tok-badge b-junk">junk</span>`
+          : tok.tag === "loop" ? `<span class="tok-badge b-loop">loop</span>`
+          : tok.tag === "cliche" ? `<span class="tok-badge b-cliche">head</span>` : "";
+        return `
+          <div class="bar-row">
+            <div class="tok" title="${tok.t}">${tok.t.replace(/ /g, "&middot;")}${badge}</div>
+            <div class="track">
+              <div class="raw-fill" style="width:${(rp / maxP * 100).toFixed(1)}%"></div>
+              <div class="post-fill" style="width:${(pp / maxP * 100).toFixed(1)}%;background:${color};opacity:${pp > 1e-5 ? 0.95 : 0}"></div>
+            </div>
+            <div class="nums">${(rp * 100).toFixed(1)}% &rarr; <strong>${(pp * 100).toFixed(1)}%</strong></div>
+          </div>
+        `;
+      }).join("");
+
+      // Baseline comparison vs top_p=0.90 at same T
+      const baseTopP = compute({ ...s, truncMode: "top_p", topP: 0.90, xtc: false, dry: false });
+      const baseJunk = baseTopP.probs.reduce((a, p, i) => a + (baseTopP.reg.tokens[i].tag === "junk" ? p : 0), 0);
+      const baseCand = baseTopP.probs.filter(p => p > 1e-6).length;
+      $("compareBox").innerHTML =
+        `<strong>Baseline check (<code>top_p=0.90</code> at <code>T=${s.T.toFixed(2)}</code>):</strong> ` +
+        `admits <strong>${baseCand}</strong> candidates with <strong>${(baseJunk * 100).toFixed(1)}%</strong> junk-tail mass. ` +
+        `Your active sampler admits <strong>${cand}</strong> candidates with <strong>${(junkMass * 100).toFixed(1)}%</strong> junk-tail mass.`;
+    }
+
+    function sampleOne(probs, tokens) {
+      let r = Math.random();
+      for (let i = 0; i < probs.length; i++) {
+        r -= probs[i];
+        if (r <= 0) return tokens[i];
+      }
+      return tokens[0];
+    }
+
+    $("roll1").addEventListener("click", () => {
+      if (!lastResult) return;
+      const pick = sampleOne(lastResult.probs, lastResult.reg.tokens);
+      const label = pick.tag === "junk" ? " [JUNK TAIL]" : pick.tag === "loop" ? " [REPEAT LOOP]" : "";
+      $("rollOut").textContent = `Sampled token: "${pick.t}"${label}`;
+    });
+    $("roll100").addEventListener("click", () => {
+      if (!lastResult) return;
+      const counts = new Map();
+      let junk = 0;
+      for (let n = 0; n < 100; n++) {
+        const pick = sampleOne(lastResult.probs, lastResult.reg.tokens);
+        if (pick.tag === "junk") junk++;
+        counts.set(pick.t, (counts.get(pick.t) || 0) + 1);
+      }
+      const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
+        .map(([t, c]) => `"${t}" (${c}%)`).join("  ·  ");
+      $("rollOut").textContent = `100 draws (${junk}% junk): ${top}`;
+    });
+
+    function applyPreset(name) {
+      document.querySelectorAll(".preset-btn[data-preset]").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
+      $("cXTC").checked = false;
+      $("cDRY").checked = false;
+      if (name === "top_p_collapse") {
+        $("regime").value = "factual"; $("sT").value = "2.0"; $("truncMode").value = "top_p"; $("sTopP").value = "0.90";
+      } else if (name === "min_p_adaptive") {
+        $("regime").value = "factual"; $("sT").value = "2.0"; $("truncMode").value = "min_p"; $("sMinP").value = "0.10";
+      } else if (name === "xtc_creative") {
+        $("regime").value = "creative"; $("sT").value = "1.0"; $("truncMode").value = "min_p"; $("sMinP").value = "0.05";
+        $("cXTC").checked = true; $("sXtcT").value = "0.10"; $("sXtcP").value = "0.80";
+      } else if (name === "dry_loop") {
+        $("regime").value = "loop"; $("sT").value = "0.8"; $("truncMode").value = "min_p"; $("sMinP").value = "0.05";
+        $("cDRY").checked = true; $("sDryM").value = "0.80"; $("sDryB").value = "1.75"; $("sDryL").value = "2";
+      } else if (name === "top_nsigma") {
+        $("regime").value = "factual"; $("sT").value = "2.0"; $("truncMode").value = "top_nsigma"; $("sNSigma").value = "1.00";
+      }
+      render();
+    }
+
+    $("presets").addEventListener("click", (e) => {
+      const btn = e.target.closest(".preset-btn[data-preset]");
+      if (btn) applyPreset(btn.dataset.preset);
+    });
+    ["regime", "sT", "truncMode", "sTopP", "sTopK", "sMinP", "sNSigma", "cXTC", "sXtcT", "sXtcP", "cDRY", "sDryM", "sDryB", "sDryL"]
+      .forEach(id => $(id).addEventListener("input", render));
+
+    applyPreset("top_p_collapse");
+  </script>
+</body>
+</html>

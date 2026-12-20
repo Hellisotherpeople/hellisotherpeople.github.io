@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Allen Roush — AI Researcher</title>
+  <meta name="description" content="Allen Roush — Lead AI Researcher at Thoughtworks and co-host of The Information Bottleneck Podcast. Research on agents, memory, LLM decoding & sampling, multimodal generation, and large-scale datasets.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-alt: #f3f1ec;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e2dc;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --accent-text: #92400e;
+      --link: #1d4ed8;
+      --badge-bg: #f4f4f5;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1115;
+        --surface: #161920;
+        --surface-alt: #1d212b;
+        --text: #eceef2;
+        --muted: #9ca3af;
+        --border: #272c38;
+        --accent: #f59e0b;
+        --accent-soft: rgba(245, 158, 11, 0.14);
+        --accent-text: #fbbf24;
+        --link: #60a5fa;
+        --badge-bg: #1f2430;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #161920;
+      --surface-alt: #1d212b;
+      --text: #eceef2;
+      --muted: #9ca3af;
+      --border: #272c38;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-text: #fbbf24;
+      --link: #60a5fa;
+      --badge-bg: #1f2430;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.87em;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    /* Top Nav */
+    header.nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 9px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-family: inherit;
+    }
+    .theme-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    /* Hero */
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.85rem, 4vw, 2.4rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .subtitle {
+      margin: 0 0 10px;
+      font-size: 1.04rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .tagline {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .pill:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .pill.accent {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    /* Achievements */
+    .achievements {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .achievements h2 {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .achievements ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .achievements li {
+      margin-bottom: 7px;
+    }
+    .achievements li:last-child { margin-bottom: 0; }
+
+    /* Interactive Toy Banner */
+    .cta-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 36px;
+      box-shadow: var(--shadow);
+    }
+    .cta-card h3 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .cta-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      max-width: 560px;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 9px 15px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .cta-btn:hover { opacity: 0.92; text-decoration: none; }
+
+    /* Sections */
+    section { margin-bottom: 44px; }
+    section > h2 {
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sec-meta {
+      font-size: 0.84rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    /* Filter Chips */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Publications List */
+    .pub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pub-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 14px;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      align-items: center;
+    }
+    .pub-title {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+    .pub-meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .role-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--badge-bg);
+      color: var(--text);
+      margin-right: 6px;
+    }
+    .role-badge.lead {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .pub-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* Podcast Roster */
+    .search-box {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      margin-bottom: 14px;
+    }
+    .tier-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 16px 0 8px;
+    }
+    .guest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .guest-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+    }
+    .guest-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .guest-name { font-weight: 600; color: var(--text); }
+    .guest-tags {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.79rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .cite-tag {
+      background: var(--badge-bg);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text);
+    }
+    .guest-desc {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 2px;
+    }
+    .toggle-btn {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .toggle-btn:hover { border-color: var(--accent); }
+
+    /* Repos Grid */
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .repo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .repo-card h3 {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .repo-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.48;
+    }
+    .cmd-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cmd-box:hover { border-color: var(--accent); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .pub-row { grid-template-columns: 1fr; }
+      .cta-card { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <a href="#top" class="brand">Allen Roush</a>
+      <nav class="nav-links">
+        <a href="#publications">Publications</a>
+        <a href="#podcast">Podcast</a>
+        <a href="#code">Code</a>
+        <a href="./sampling/">Sampling Lab</a>
+        <button class="theme-btn" id="themeBtn" type="button">Theme</button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <h1>Allen Roush</h1>
+        <p class="subtitle">Lead AI Researcher @ Thoughtworks &middot; Co-host, <a href="https://www.the-information-bottleneck.com/">The Information Bottleneck</a></p>
+        <p class="tagline">Agents &amp; memory &middot; LLM decoding &amp; sampling &middot; Text-to-image/video generation &middot; Datasets, retrieval &amp; mechanistic interpretability</p>
+
+        <div class="social-row">
+          <a class="pill" href="https://scholar.google.com/citations?user=uHozRV4AAAAJ">Google Scholar</a>
+          <a class="pill" href="https://github.com/Hellisotherpeople">GitHub</a>
+          <a class="pill" href="https://huggingface.co/Hellisotherpeople">Hugging Face</a>
+          <a class="pill" href="https://x.com/Hellisotherpe10">X / @Hellisotherpe10</a>
+          <a class="pill" href="https://www.linkedin.com/in/allen-roush-27721011b/">LinkedIn</a>
+          <a class="pill accent" href="./sampling/">Interactive Sampling Lab &rarr;</a>
+        </div>
+
+        <div class="achievements">
+          <h2>Achievements</h2>
+          <ul>
+            <li><strong>Decoding &amp; Inference:</strong> Min-P (<em>ICLR '25 Oral</em>, 4th) &middot; Antislop (<em>ICLR '26</em>, 2nd) &middot; XTC (<em>NeurIPS '26</em>, shared 1st) &middot; Long-Context Sampling (<em>NeurIPS '26 E&amp;D</em>, 1st) &middot; DRY (shared 1st)</li>
+            <li><strong>Agents, Memory &amp; Datasets:</strong> AndroidWorld 100% (<em>NeurIPS '26 AIWILD</em>) &middot; DeepDebater (<em>AAAI '26</em>, 1st) &middot; <strong>OpenDebateEvidence</strong> (<em>NeurIPS '24 D&amp;B</em>, 1st, 3.5M+ docs)</li>
+            <li><strong>Multimodal, Interp &amp; Architectures:</strong> Mirage Probes (<em>ICML '26 Spotlight</em>) &middot; LaDi text-to-image/video (1st) &middot; Psychometric SJTs (<em>EMNLP '26</em>) &middot; NdLinear &middot; Refusal-Gated Decoding &middot; CoGate</li>
+            <li><strong>Podcast:</strong> Co-host of <a href="https://www.the-information-bottleneck.com/">The Information Bottleneck</a> with Ravid Shwartz-Ziv (88+ technical episodes — Turing laureate, $100B+ founders, LSTM/GRU/VAE/SGD/AdamW/diffusion inventors)</li>
+          </ul>
+        </div>
+
+        <div class="cta-card">
+          <div>
+            <h3>Interactive LLM Sampling Visualizer</h3>
+            <p>Drag Temperature, <code>min_p</code>, <code>top_p</code>, <code>top-n&sigma;</code>, <code>XTC</code>, and <code>DRY</code> sliders on realistic token logit curves to see why standard truncation collapses at T=2 while adaptive &amp; head-aware samplers hold.</p>
+          </div>
+          <a class="cta-btn" href="./sampling/">Launch Visualizer &rarr;</a>
+        </div>
+      </section>
+
+      <section id="publications">
+        <h2>
+          Publications &amp; Preprints
+          <span class="sec-meta" id="pubCount">22 papers</span>
+        </h2>
+        <div class="filters" id="pubFilters">
+          <button class="chip active" data-filter="all" type="button">All (22)</button>
+          <button class="chip" data-filter="lead" type="button">1st / Shared 1st</button>
+          <button class="chip" data-filter="sampling" type="button">Sampling &amp; Decoding</button>
+          <button class="chip" data-filter="agents" type="button">Agents, Data &amp; NLP</button>
+          <button class="chip" data-filter="multimodal" type="button">Multimodal, Interp &amp; Arch</button>
+        </div>
+        <div class="pub-list" id="pubList"></div>
+      </section>
+
+      <section id="podcast">
+        <h2>
+          The Information Bottleneck Podcast
+          <span class="sec-meta">88+ episodes &middot; <a href="https://www.the-information-bottleneck.com/">Site</a> &middot; <a href="https://open.spotify.com/show/4gaj9tzCrNjP9e66pJQGnl">Spotify</a> &middot; <a href="https://podcasts.apple.com/us/podcast/the-information-bottleneck/id1834616211">Apple</a></span>
+        </h2>
+        <input class="search-box" id="guestSearch" type="search" placeholder="Filter 80+ guests by name, lab, company, or topic (e.g. LeCun, Databricks, diffusion, RL)...">
+        <div id="guestContainer"></div>
+        <button class="toggle-btn" id="toggleGuests" type="button">Show all 80 guests</button>
+      </section>
+
+      <section id="code">
+        <h2>
+          Selected Open-Source Code &amp; Games
+          <span class="sec-meta">Click any command to copy &middot; MITNC-1.0</span>
+        </h2>
+        <div class="repo-grid" id="repoGrid"></div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Allen Roush &middot; Licensed under <a href="https://github.com/the-shop/mitnc">MIT + No Claude (MITNC-1.0)</a></span>
+      <span>Original creator of <a href="https://huggingface.co/Oracle">huggingface.co/Oracle</a> (rescued from a cybersquatter)</span>
+    </footer>
+  </div>
+
+  <script>
+    const PUBLICATIONS = [
+      { title: "XTC: Head-Aware Sampling by Excluding Top Choices", role: "Shared 1st", lead: true, cat: "sampling", venue: "NeurIPS 2026", links: [["arXiv", "https://arxiv.org/abs/2608.22758"], ["Code", "https://github.com/Hellisotherpeople/xtc-sampling"]] },
+      { title: "Long-Context Generation Is a Sampling Problem (When You Turn Up the Heat)", role: "1st", lead: true, cat: "sampling", venue: "NeurIPS 2026 (E&D Track)", links: [["arXiv", "https://arxiv.org/abs/2611.22148"], ["Code", "https://github.com/Hellisotherpeople/long-context-sampling"]] },
+      { title: "Antislop: Identifying and Eliminating Repetitive Patterns in Language Models", role: "2nd", lead: false, cat: "sampling", venue: "ICLR 2026", links: [["arXiv", "https://arxiv.org/abs/2510.15061"], ["Code", "https://github.com/Hellisotherpeople/antislop-sampler"]] },
+      { title: "Turning Up the Heat: Min-P Sampling for Creative and Coherent LLM Outputs", role: "4th", lead: false, cat: "sampling", venue: "ICLR 2025 (Oral)", links: [["arXiv", "https://arxiv.org/abs/2407.01082"], ["Code", "https://github.com/Hellisotherpeople/minp_paper"]] },
+      { title: "OpenDebateEvidence: A Massive-Scale Argument Mining and Summarization Dataset", role: "1st", lead: true, cat: "agents", venue: "NeurIPS 2024 (D&B Track)", links: [["arXiv", "https://arxiv.org/abs/2406.14657"], ["Dataset", "https://huggingface.co/datasets/Hellisotherpeople/OpenDebateEvidence-Anonymized"]] },
+      { title: "Measure What Matters: Psychometric Evaluation of AI with Situational Judgment Tests", role: "Co-author", lead: false, cat: "agents", venue: "EMNLP 2026 (Findings)", links: [["arXiv", "https://arxiv.org/abs/2510.22170"]] },
+      { title: "Trust, but Verify: Reliable Long-Horizon Mobile Agents Fully Solve AndroidWorld", role: "Co-author", lead: false, cat: "agents", venue: "NeurIPS 2026 (AIWILD)", links: [["arXiv", "https://arxiv.org/abs/2602.07787"]] },
+      { title: "Mirage Probes: How Vision Models Fake Visual Understanding", role: "Co-author", lead: false, cat: "multimodal", venue: "ICML 2026 Workshop (Spotlight)", links: [["arXiv", "https://arxiv.org/abs/2606.13870"]] },
+      { title: "A Superpersuasive Autonomous Policy Debating System (DeepDebater)", role: "1st", lead: true, cat: "agents", venue: "AAAI 2026 (CLIP Workshop)", links: [["arXiv", "https://arxiv.org/abs/2511.17854"], ["Code", "https://github.com/Hellisotherpeople/DeepDebater"]] },
+      { title: "Refusal-Gated Decoding: Preserving Refusal Behavior Under High-Temperature Sampling", role: "3rd", lead: false, cat: "sampling", venue: "AdvML-Frontiers x CoTMA 2026", links: [["arXiv", "https://arxiv.org/abs/2607.20791"]] },
+      { title: "Clay for the Creative Mind: Hands-On Robot Shaping Using Truss Links", role: "Co-author", lead: false, cat: "multimodal", venue: "ACM C&C 2026", links: [["DOI", "https://doi.org/10.1145/3803784.3816836"]] },
+      { title: "DebateKG: Automatic Policy Debate Case Creation with Semantic Knowledge Graphs", role: "1st", lead: true, cat: "agents", venue: "EMNLP 2023 (NewSumm)", links: [["ACL", "https://aclanthology.org/2023.newsum-1.10"], ["Code", "https://github.com/Hellisotherpeople/DebateKG"]] },
+      { title: "Most Language Models Can Be Poets Too: Constrained Text Generation Studio", role: "1st", lead: true, cat: "sampling", venue: "COLING 2022 (CAI2)", links: [["ACL", "https://aclanthology.org/2022.cai-1.2"], ["Code", "https://github.com/Hellisotherpeople/Constrained-Text-Generation-Studio"]] },
+      { title: "DebateSum: A Large-Scale Argument Mining and Summarization Dataset", role: "1st", lead: true, cat: "agents", venue: "COLING 2020 (ArgMin)", links: [["ACL", "https://aclanthology.org/2020.argmining-1.1"], ["Code", "https://github.com/Hellisotherpeople/DebateSum"]] },
+      { title: "LLM as an Art Director (LaDi): Using LLMs to Improve Text-to-Media Generators", role: "1st", lead: true, cat: "multimodal", venue: "arXiv 2023", links: [["arXiv", "https://arxiv.org/abs/2311.03716"]] },
+      { title: "CX_DB8: A Queryable Extractive Summarizer and Semantic Search Engine", role: "Solo", lead: true, cat: "agents", venue: "arXiv 2020", links: [["arXiv", "https://arxiv.org/abs/2012.03942"], ["Code", "https://github.com/Hellisotherpeople/CX_DB8"]] },
+      { title: "Don't Repeat Yourself: Stopping Verbatim Loops at Sampling Time (DRY)", role: "Shared 1st", lead: true, cat: "sampling", venue: "Preprint (ICLR 2027 review)", links: [["arXiv", "https://arxiv.org/abs/2608.22761"], ["Code", "https://github.com/Hellisotherpeople/dry-sampling"]] },
+      { title: "Let The Model Choose: Selecting Samplers For Diverse Answers", role: "1st", lead: true, cat: "sampling", venue: "Preprint (ICLR 2027 review)", links: [] },
+      { title: "Sampling at Infinite Temperature: KL* and KL-Budget Decoding", role: "1st", lead: true, cat: "sampling", venue: "Preprint (ICLR 2027 review)", links: [] },
+      { title: "CoGate: Confidence-Gated Co-Decoding for Secure Code Generation", role: "3rd", lead: false, cat: "sampling", venue: "arXiv 2026", links: [["arXiv", "https://arxiv.org/abs/2607.28529"]] },
+      { title: "The Weights Must Flow: Dynamically Shifting Between LoRA and Base Updates", role: "3rd", lead: false, cat: "multimodal", venue: "Preprint (AAAI 2027 review)", links: [] },
+      { title: "NdLinear: Preserving Multi-Dimensional Structure for Parameter-Efficient NNs", role: "Co-author", lead: false, cat: "multimodal", venue: "Preprint (AAAI 2027 review)", links: [["arXiv", "https://arxiv.org/abs/2503.17353"]] },
+    ];
+
+    const GUESTS = [
+      { tier: "Field Founders, Turing Laureate & Deep Learning Pioneers", name: "Yann LeCun", date: "Dec 15, 2025", ep: "https://www.the-information-bottleneck.com/p/ep20-yann-lecun-7a2", wiki: "https://en.wikipedia.org/wiki/Yann_LeCun", cites: "389k+", desc: "Turing Award laureate, inventor of CNNs, founding director of Meta FAIR & longtime Meta Chief AI Scientist, NYU" },
+      { tier: "Field Founders, Turing Laureate & Deep Learning Pioneers", name: "Christopher Manning", date: "Sep 27, 2026", ep: "https://www.the-information-bottleneck.com/p/chris-manning-language-is-the-real-c10", wiki: "https://en.wikipedia.org/wiki/Christopher_D._Manning", cites: "284k+", desc: "One of the most-cited NLP researchers in history, co-creator of GloVe & Stanford CoreNLP, former Director Stanford AI Lab" },
+      { tier: "Field Founders, Turing Laureate & Deep Learning Pioneers", name: "Jürgen Schmidhuber", date: "Jun 4 & 7, 2026", ep: "https://www.the-information-bottleneck.com/p/jurgen-schmidhuber-world-models-rl-88d", wiki: "https://en.wikipedia.org/wiki/J%C3%BCrgen_Schmidhuber", cites: "267k+", desc: "Co-inventor of LSTM, pioneer of world models & meta-learning, Director of KAUST AI Initiative (2-part episode)" },
+      { tier: "Field Founders, Turing Laureate & Deep Learning Pioneers", name: "Max Welling", date: "May 29, 2026", ep: "https://www.the-information-bottleneck.com/p/ai-for-science-and-the-thermodynamics-4bc", wiki: "https://en.wikipedia.org/wiki/Max_Welling", cites: "182k+", desc: "Co-inventor of Variational Autoencoders (VAE) & GCNs, co-founder CuspAI, ex-VP Technologies Qualcomm, UvA" },
+      { tier: "Field Founders, Turing Laureate & Deep Learning Pioneers", name: "Kyunghyun Cho", date: "Mar 24, 2026", ep: "https://www.the-information-bottleneck.com/p/why-healthcare-is-ais-hardest-and-bef", wiki: "https://en.wikipedia.org/wiki/Kyunghyun_Cho", cites: "182k+", desc: "Co-inventor of the GRU & attention-based NMT (ancestor of the Transformer), NYU & Genentech Prescient Design" },
+      { tier: "Field Founders, Turing Laureate & Deep Learning Pioneers", name: "Léon Bottou", date: "Dec 11, 2026", ep: "https://www.the-information-bottleneck.com/p/leon-bottou-on-pre-training-math-6b4c6ff8", wiki: "https://en.wikipedia.org/wiki/L%C3%A9on_Bottou", cites: "168k+", desc: "Co-architect of stochastic gradient descent (SGD) for large-scale ML, co-creator of LeNet/DjVu/Torch, Meta FAIR" },
+      { tier: "Field Founders, Turing Laureate & Deep Learning Pioneers", name: "John Platt", date: "Oct 10, 2026", ep: "https://www.the-information-bottleneck.com/p/john-platt-google-ai-for-climate-5b4", wiki: "https://en.wikipedia.org/wiki/John_Platt_(computer_scientist)", cites: "74k+", desc: "Distinguished Scientist at Google, inventor of Platt scaling & SMO for SVMs, leads AI for climate & science" },
+      { tier: "Field Founders, Turing Laureate & Deep Learning Pioneers", name: "Surya Ganguli", date: "Aug 17, 2026", ep: "https://www.the-information-bottleneck.com/p/surya-ganguli-the-physics-of-intelligence-051", wiki: "https://en.wikipedia.org/wiki/Surya_Ganguli", cites: "45k+", desc: "Co-author of the original 2015 diffusion model paper, Stanford professor & Associate Director of Stanford HAI" },
+
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Ion Stoica", date: "Jul 16, 2026", ep: "https://www.the-information-bottleneck.com/p/how-to-turn-research-into-billion", wiki: "https://en.wikipedia.org/wiki/Ion_Stoica", cites: "164k+", desc: "Co-founder of Databricks ($100B+) & Anyscale, co-creator of Spark & Ray, UC Berkeley SkyLab (LMArena)" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Christian Szegedy", date: "May 4, 2026", ep: "https://www.the-information-bottleneck.com/p/inside-xai-and-the-bet-on-ai-math-04d", cites: "269k+", desc: "Co-founder of xAI, creator of Inception/GoogLeNet, co-inventor of BatchNorm & adversarial examples, Math Inc." },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Daphne Koller", date: "Aug 3, 2026", ep: "https://www.the-information-bottleneck.com/p/daphne-koller-the-future-of-ai-in", wiki: "https://en.wikipedia.org/wiki/Daphne_Koller", cites: "80k+", desc: "Founder & CEO of insitro ($700M+ raised), co-founder of Coursera, MacArthur Fellow, ex-Stanford professor" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Stefano Ermon", date: "Mar 19, 2026", ep: "https://www.the-information-bottleneck.com/p/diffusion-llm-and-why-the-future-07c", cites: "143k+", desc: "Co-founder of Inception Labs (Mercury diffusion LLMs), co-developer of score-based diffusion models, Stanford" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Frank Hutter", date: "Aug 24, 2026", ep: "https://www.the-information-bottleneck.com/p/why-deep-learning-finally-works-on-6ab", wiki: "https://en.wikipedia.org/wiki/Frank_Hutter", cites: "113k+", desc: "Co-inventor of AdamW (default LLM optimizer), co-founder of Prior Labs (TabPFN), AutoML pioneer" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Dhruv Batra", date: "Jul 20, 2026", ep: "https://www.the-information-bottleneck.com/p/dhruv-batra-the-browser-is-a-robotics", cites: "110k+", desc: "Co-founder of Yutori, ex-Director of Embodied AI at Meta FAIR, co-creator of VQA" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Benny Chen", date: "Jun 24, 2026", ep: "https://www.the-information-bottleneck.com/p/infrastructure-for-ai-at-scale-with-434", desc: "Co-founder of Fireworks AI (multi-billion-dollar inference platform built by ex-Meta PyTorch leads)" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Michael Bronstein", date: "Oct 20, 2025", ep: "https://www.the-information-bottleneck.com/p/ep10-geometric-deep-learning-with-080", wiki: "https://en.wikipedia.org/wiki/Michael_Bronstein", cites: "58k+", desc: "Oxford DeepMind Professor, founder of Geometric Deep Learning, startups acquired by Twitter & Intel" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Zachary Lipton", date: "Sep 21, 2026", ep: "https://www.the-information-bottleneck.com/p/can-ai-replace-doctors-zachary-lipton-be1", wiki: "https://en.wikipedia.org/wiki/Zachary_Lipton", cites: "36k+", desc: "Co-founder & Chief Scientist of Abridge (clinical AI unicorn), CMU professor" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Stefano Soatto", date: "Mar 6, 2026", ep: "https://www.the-information-bottleneck.com/p/ep28-how-to-control-a-stochastic-205", wiki: "https://en.wikipedia.org/wiki/Stefano_Soatto", cites: "35k+", desc: "VP at AWS AI, UCLA professor, leading computer vision & representation theory scientist" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Anastasios Angelopoulos", date: "Feb 24, 2026", ep: "https://www.the-information-bottleneck.com/p/ep26-measuring-intelligence-in-the-b63", cites: "13k+", desc: "Co-founder & CEO of LMArena (industry's de facto LLM leaderboard), conformal prediction pioneer" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Sarah Catanzaro", date: "Nov 20, 2026", ep: "https://www.the-information-bottleneck.com/p/what-a-vc-actually-looks-for-in-ai-dff9a7b7", desc: "General Partner at Amplify Partners (early investor in Runway, Datadog, dbt, MosaicML)" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Qichao Hu", date: "Jun 29, 2026", ep: "https://www.the-information-bottleneck.com/p/ai-for-science-with-qichao-hu-molecular", desc: "Founder & CEO of SES AI (NYSE: SES), public battery & Molecular Universe AI company" },
+      { tier: "Billion-Dollar Founders, Executives & VCs", name: "Bayan Bruss", date: "Feb 8, 2026", ep: "https://www.the-information-bottleneck.com/p/ep24-can-ai-learn-to-think-about-d4b", desc: "VP of Applied AI at Capital One" },
+
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Zhuang Liu", date: "Apr 24, 2026", ep: "https://www.the-information-bottleneck.com/p/what-actually-matters-in-ai-with-5d2", cites: "137k+", desc: "Princeton professor, co-inventor of DenseNet (CVPR Best Paper) & ConvNeXt" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Phillip Isola", date: "Jul 2, 2026", ep: "https://www.the-information-bottleneck.com/p/why-all-models-learn-the-same-thing-a2c", cites: "126k+", desc: "MIT professor, creator of pix2pix, co-author of the Platonic Representation Hypothesis" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Sasha Rush", date: "Apr 15, 2026", ep: "https://www.the-information-bottleneck.com/p/the-future-of-coding-agents-with-ae3", cites: "68k+", desc: "Cornell professor & Cursor researcher, author of The Annotated Transformer" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Andrew Dai", date: "Sep 24, 2026", ep: "https://www.the-information-bottleneck.com/p/why-ai-still-cant-see-wtih-andrew-1ef", cites: "59k+", desc: "Google DeepMind, co-author of Semi-supervised Sequence Learning (blueprint for pretrain-then-finetune)" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "John Langford", date: "Sep 5, 2026", ep: "https://www.the-information-bottleneck.com/p/world-models-john-langford-microsoft-48c", wiki: "https://en.wikipedia.org/wiki/John_Langford_(computer_scientist)", cites: "48k+", desc: "Microsoft Research, creator of Vowpal Wabbit & contextual-bandit / RL pioneer" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Rohan Anil", date: "Sep 10, 2026", ep: "https://www.the-information-bottleneck.com/p/continual-learning-is-the-next-bottleneck-2fc", cites: "47k+", desc: "Google Brain/DeepMind veteran (Gemini, PaLM 2), creator of distributed Shampoo optimizer, Core Automation" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Atlas (Zhangyang) Wang", date: "Dec 10, 2025", ep: "https://www.the-information-bottleneck.com/p/ep19-ai-in-finance-and-symbolic-ai-d6c", cites: "46k+", desc: "Research Director at XTX Markets, UT Austin professor" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Rishabh Agarwal", date: "Nov 13, 2026", ep: "https://www.the-information-bottleneck.com/p/why-science-is-hard-mode-for-ai-rishabh-079", cites: "35k+", desc: "Periodic Labs (ex-DeepMind / Meta), creator of rliable & RL / AI-for-science researcher" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Peyman Milanfar", date: "Apr 10, 2026", ep: "https://www.the-information-bottleneck.com/p/the-hidden-engine-of-vision-with-384", wiki: "https://en.wikipedia.org/wiki/Peyman_Milanfar", cites: "31k+", desc: "Distinguished Scientist at Google, led computational imaging behind Pixel Super Res Zoom & RAISR" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Stella Biderman", date: "Aug 28, 2026", ep: "https://www.the-information-bottleneck.com/p/stella-biderman-eleutherai-open-source-d70", cites: "28k+", desc: "Executive Director of EleutherAI (led The Pile, GPT-NeoX, Pythia)" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Rao Kambhampati", date: "Apr 29, 2026", ep: "https://www.the-information-bottleneck.com/p/reasoning-models-and-planning-with-b7c", cites: "18k+", desc: "Former President of AAAI, ASU professor, foremost researcher on LLM planning & reasoning" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Yuandong Tian", date: "Oct 5, 2026", ep: "https://www.the-information-bottleneck.com/p/yuandong-tian-on-recursive-self-improvement-600", cites: "16k+", desc: "Longtime Research Director at Meta FAIR (DarkForest, ELF OpenGo), co-founder Recursive Superintelligence" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Sara Hooker", date: "Sep 16, 2026", ep: "https://www.the-information-bottleneck.com/p/sara-hooker-on-the-end-of-static-2fa", wiki: "https://en.wikipedia.org/wiki/Sara_Hooker", cites: "15k+", desc: "Ex-VP of Research at Cohere & founder of Cohere For AI, author of The Hardware Lottery" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Nathan Lambert", date: "Aug 8, 2026", ep: "https://www.the-information-bottleneck.com/p/nathan-lambert-inside-post-training", cites: "14k+", desc: "Post-Training Lead at Ai2 (OLMo, Tülu), author of Interconnects & the RLHF Book" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "David Bau", date: "Dec 8, 2026", ep: "https://www.the-information-bottleneck.com/p/why-we-still-need-to-understand-what-afc35700", desc: "Northeastern professor, pioneer of mechanistic interpretability & ROME/MEMIT knowledge editing" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Maxime Labonne", date: "Nov 17, 2026", ep: "https://www.the-information-bottleneck.com/p/post-training-is-where-models-are-a6d484e3", desc: "Head of Post-Training at Liquid AI, author of LLM Engineer's Handbook & LazyMergekit" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Jiatao Gu", date: "Dec 15, 2026", ep: "https://www.the-information-bottleneck.com/p/why-normalizing-flows-are-back-jiatao-e8687bd8", desc: "UPenn / AMI (ex-Apple / Meta), pioneer of non-autoregressive transformers & TarFlow normalizing flows" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Fred Sala", date: "Feb 17, 2026", ep: "https://www.the-information-bottleneck.com/p/ep25-personalization-data-and-the-b22", desc: "Chief Scientist at Snorkel AI ($1B+ data-centric AI), UW-Madison professor" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Jean-Francois Puget", date: "Jul 13, 2026", ep: "https://www.the-information-bottleneck.com/p/kaggle-grandmasters-agent-skills", desc: "NVIDIA Distinguished Engineer & 4x Kaggle Grandmaster" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Yaroslav Bulatov", date: "Mar 30, 2026", ep: "https://www.the-information-bottleneck.com/p/reinventing-ai-from-scratch-with-4b9", desc: "Early OpenAI & Google Brain engineer, ImageNet training speed record holder" },
+      { tier: "Frontier Lab Leaders, Architecture & Open-Model Architects", name: "Cody Blakeney", date: "Jan 20, 2026", ep: "https://www.the-information-bottleneck.com/p/ep22-data-curation-for-llms-with-92b", desc: "DatologyAI; formerly MosaicML (acquired by Databricks for $1.3B)" },
+
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Wenhu Chen", date: "Jun 13, 2026", ep: "https://www.the-information-bottleneck.com/p/why-ai-benchmarks-are-lying-to-you-667", cites: "27k+", desc: "Waterloo / Meta, creator of MMLU-Pro & MMMU benchmarks" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Alex Alemi", date: "Nov 13, 2025", ep: "https://www.the-information-bottleneck.com/p/ep15-the-information-bottleneck-and-27e", cites: "26k+", desc: "Author of Deep Variational Information Bottleneck (the show's literal namesake)" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Julian Togelius", date: "Oct 31, 2026", ep: "https://www.the-information-bottleneck.com/p/why-video-games-still-dont-use-modern-0ac", wiki: "https://en.wikipedia.org/wiki/Julian_Togelius", cites: "24k+", desc: "NYU professor, co-founder of modl.ai, leading figure in AI for games" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Julia Kempe", date: "May 25, 2026", ep: "https://www.the-information-bottleneck.com/p/after-math-falls-whats-next-with-0cb", wiki: "https://en.wikipedia.org/wiki/Julia_Kempe", cites: "14k+", desc: "NYU & Meta FAIR, quantum computing theorist turned ML researcher" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Andy Hall", date: "Oct 16, 2026", ep: "https://www.the-information-bottleneck.com/p/the-political-economy-of-ai-governance-efd", cites: "12k+", desc: "Stanford professor of political economy & AI governance" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Dimitris Papailiopoulos", date: "Jul 9, 2026", ep: "https://www.the-information-bottleneck.com/p/ai-agents-and-the-golden-age-of-asking", cites: "12k+", desc: "Microsoft Research & UW-Madison professor, LLM reasoning & coding agents" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Mengye Ren", date: "May 20, 2026", ep: "https://www.the-information-bottleneck.com/p/intelligence-in-an-open-world-with-979", cites: "10k+", desc: "NYU professor, continual & open-world learning" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Brendan O'Donoghue", date: "Aug 14, 2026", ep: "https://www.the-information-bottleneck.com/p/text-diffusion-models-with-brendan", desc: "Google DeepMind, text diffusion models & creator of the SCS convex solver" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Alexia Jolicoeur-Martineau", date: "Sep 15, 2026", ep: "https://www.the-information-bottleneck.com/p/tiny-recursive-models-beat-the-giants-a55", desc: "Microsoft, author of Tiny Recursive Models (7M params beating frontier LLMs on ARC-AGI) & Relativistic GANs" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Randall Balestriero", date: "Oct 28, 2025", ep: "https://www.the-information-bottleneck.com/p/ep11-jepa-with-randall-balestriero-2a2", desc: "Brown University professor, co-author of LeJEPA with Yann LeCun & spline theory of deep networks" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Jonas Geiping", date: "Nov 7, 2025", ep: "https://www.the-information-bottleneck.com/p/ep13-recurrent-depth-models-and-latent-0e5", desc: "ELLIS Institute Tübingen, creator of recurrent-depth latent-reasoning models" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Will Brown", date: "Nov 24, 2025", ep: "https://www.the-information-bottleneck.com/p/ep17-rl-with-will-brown-467", desc: "Prime Intellect, creator of verifiers & viral open GRPO recipe" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Florian Brand", date: "Jul 27, 2026", ep: "https://www.the-information-bottleneck.com/p/the-model-cheated-with-florian-brand", desc: "Prime Intellect, decentralized frontier RL & pretraining" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Pierre-Carl Langlais", date: "Jul 23, 2026", ep: "https://www.the-information-bottleneck.com/p/pierre-carl-langlais-on-building", desc: "Co-founder of Pleias, built Common Corpus (largest openly licensed LLM pretraining dataset)" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Joseph Suarez", date: "Jul 30, 2026", ep: "https://www.the-information-bottleneck.com/p/rl-was-broken-at-every-level-with", desc: "Founder of PufferAI, creator of PufferLib (1M+ FPS RL) & Neural MMO" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Charles Frye", date: "Sep 1, 2026", ep: "https://www.the-information-bottleneck.com/p/why-you-cant-just-rent-1000-gpus-f85", desc: "Modal AI engineer, instructor of Full Stack Deep Learning" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "David Mezzetti", date: "Feb 1, 2026", ep: "https://www.the-information-bottleneck.com/p/ep23-building-open-source-ai-frameworks-ebd", desc: "Founder of NeuML, creator of txtai (open-source semantic search & RAG engine)" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Tal Linzen", date: "May 17, 2026", ep: "https://www.the-information-bottleneck.com/p/language-cognition-and-the-limits-bb9", desc: "NYU & Google, syntax, cognition & LLM generalization" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Naomi Saphra", date: "Mar 13, 2026", ep: "https://www.the-information-bottleneck.com/p/training-is-nothing-like-learning-c1e", desc: "Harvard Kempner Institute, LLM training dynamics & grokking" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Niloofar Mireshghallah", date: "Jan 7, 2026", ep: "https://www.the-information-bottleneck.com/p/ep21-privacy-in-the-age-of-agents-5bd", desc: "CMU professor, privacy & contextual integrity in LLM agents" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Jack Morris", date: "Nov 3, 2025", ep: "https://www.the-information-bottleneck.com/p/ep12-adversarial-attacks-and-compression-46f", desc: "Cornell, creator of vec2text (embedding inversion)" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Ahmad Beirami", date: "Oct 7, 2025", ep: "https://www.the-information-bottleneck.com/p/ep8-rl-with-ahmad-beirami-c55", desc: "Ex-Google DeepMind, theory of best-of-n sampling & RL alignment" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "David Holzmüller", date: "Sep 3, 2026", ep: "https://www.the-information-bottleneck.com/p/which-tabular-model-should-you-actually-e82", desc: "Inria, co-creator of RealMLP & TabArena benchmark" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Jesse Lai", date: "May 10, 2026", ep: "https://www.the-information-bottleneck.com/p/the-principles-of-diffusion-models-614", desc: "Sony AI, co-author of The Principles of Diffusion Models" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Andrew Lampinen", date: "Dec 18, 2026", ep: "https://www.the-information-bottleneck.com/p/do-models-think-like-us-with-andrew-8e42881c", desc: "Ex-DeepMind / Anthropic, cognitive science & LLM reasoning" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Daniel Litt", date: "Oct 20, 2026", ep: "https://www.the-information-bottleneck.com/p/whats-left-for-mathematicians-daniel-026", desc: "University of Toronto mathematician, AI & formal mathematics" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Alex Imas", date: "Jun 16, 2026", ep: "https://www.the-information-bottleneck.com/p/will-ai-take-our-jobs-with-alex-imas-420", desc: "Chicago Booth / Google behavioral economist studying AI & labor markets" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Oded Rechavi", date: "Jun 21, 2026", ep: "https://www.the-information-bottleneck.com/p/broken-peer-review-ai-and-worms-with-dd6", desc: "Tel Aviv University professor, transgenerational inheritance & peer review" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Tanishq Abraham", date: "Mar 2, 2026", ep: "https://www.the-information-bottleneck.com/p/ep27-medical-foundation-models-with-010", desc: "CEO of Sophont.ai, PhD at 19, ex-Research Director of MedARC at Stability AI" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Aran Nayebi", date: "Sep 29, 2025", ep: "https://www.the-information-bottleneck.com/p/ep7-ai-and-neuroscience-with-aran-908", desc: "CMU professor, NeuroAI & computational neuroscience" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Nadav Timor", date: "Sep 16, 2025", ep: "https://www.the-information-bottleneck.com/p/ep5-speculative-decoding-with-nadav-3c3", desc: "Weizmann Institute, speculative decoding researcher" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Alex Zhang", date: "Nov 30, 2026", ep: "https://www.the-information-bottleneck.com/p/recursive-language-models-swarms-680b7a69", desc: "MIT, Recursive Language Models & agent swarms" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Steve Hou", date: "Dec 4, 2026", ep: "https://www.the-information-bottleneck.com/p/compute-is-a-new-asset-class-steve-02ffba27", desc: "Silicon Data, GPU compute price indices & compute-as-an-asset-class" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Tal Kachman", date: "Oct 13, 2025", ep: "https://www.the-information-bottleneck.com/p/ep9-ai-in-natural-sciences-with-tal-84c", desc: "Radboud University, AI for physics & natural sciences" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Ariel Noyman", date: "Sep 21, 2025", ep: "https://www.the-information-bottleneck.com/p/ep6-urban-design-meets-ai-with-ariel-e3a", desc: "MIT Media Lab City Science, AI for urban design" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Ahmad Osman", date: "Nov 25, 2026", ep: "https://www.the-information-bottleneck.com/p/why-local-ai-has-to-win-ahmad-osman-bf1bb4dc", desc: "Osmantic, local-first AI inference" },
+      { tier: "High-Impact Researchers, Benchmark Creators & Open-Source Builders", name: "Dan Card", date: "Nov 7, 2026", ep: "https://www.the-information-bottleneck.com/p/dan-card-ai-hasnt-changed-cybersecurity-c54", desc: "Cybersecurity practitioner & AI security commentator" },
+    ];
+
+    const REPOS = [
+      { name: "CX_DB8", stars: "230+", url: "https://github.com/Hellisotherpeople/CX_DB8", desc: "Unsupervised, biasable extractive summarizer & semantic search engine.", cmd: "uvx --from git+https://github.com/Hellisotherpeople/CX_DB8 cx-db8 demo" },
+      { name: "Constrained-Text-Generation-Studio", stars: "218+", url: "https://github.com/Hellisotherpeople/Constrained-Text-Generation-Studio", desc: "Compositional lexical, semantic & phonetic constrained decoding studio.", cmd: "uvx --from git+https://github.com/Hellisotherpeople/Constrained-Text-Generation-Studio ctgs --help" },
+      { name: "Language-games", stars: "97+", url: "https://github.com/Hellisotherpeople/Language-games", desc: "Word-vector guessing & analogy games with pure-NumPy GloVe backend.", cmd: "uvx --from git+https://github.com/Hellisotherpeople/Language-games language-games" },
+      { name: "DeepDebater", stars: "AAAI '26", url: "https://github.com/Hellisotherpeople/DeepDebater", desc: "Hierarchical multi-agent policy debate system & Python TUI.", cmd: "uvx --from git+https://github.com/Hellisotherpeople/DeepDebater deep-debater --help" },
+      { name: "xtc-sampling", stars: "NeurIPS '26", url: "https://github.com/Hellisotherpeople/xtc-sampling", desc: "XTC head-aware decoding operator, evaluation harness & LaTeX source.", cmd: "git clone https://github.com/Hellisotherpeople/xtc-sampling && cd xtc-sampling && uv run pytest" },
+      { name: "fog-of-war", stars: "Game", url: "https://github.com/Hellisotherpeople/fog-of-war", desc: "WWII python-tcod roguelike: you are one soldier, the whole war is simulated around you.", cmd: "git clone https://github.com/Hellisotherpeople/fog-of-war" },
+      { name: "multiplicity", stars: "MLX", url: "https://github.com/Hellisotherpeople/multiplicity", desc: "Local Apple Silicon MLX voice manifold & native macOS menu bar app.", cmd: "git clone https://github.com/Hellisotherpeople/multiplicity && cd multiplicity && ./install.sh --all" },
+      { name: "Geist", stars: "Game", url: "https://github.com/Hellisotherpeople/Geist", desc: "Philosophy-inspired roguelike with Dijkstra maps and procedural layouts.", cmd: "uvx --from git+https://github.com/Hellisotherpeople/Geist geist" },
+    ];
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      try { localStorage.setItem("ar-theme", t); } catch (e) {}
+      themeBtn.textContent = t === "dark" ? "Light" : "Dark";
+    }
+    try {
+      const saved = localStorage.getItem("ar-theme");
+      if (saved) setTheme(saved);
+      else themeBtn.textContent = window.matchMedia("(prefers-color-scheme: dark)").matches ? "Light" : "Dark";
+    } catch (e) {}
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      setTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    // Render publications
+    const pubList = document.getElementById("pubList");
+    const pubCount = document.getElementById("pubCount");
+    function renderPubs(filter) {
+      const filtered = PUBLICATIONS.filter(p => {
+        if (filter === "all") return true;
+        if (filter === "lead") return p.lead;
+        return p.cat === filter;
+      });
+      pubCount.textContent = `${filtered.length} paper${filtered.length === 1 ? "" : "s"}`;
+      pubList.innerHTML = filtered.map(p => `
+        <div class="pub-row">
+          <div>
+            <div class="pub-title">${p.title}</div>
+            <div class="pub-meta"><span class="role-badge ${p.lead ? "lead" : ""}">${p.role}</span>${p.venue}</div>
+          </div>
+          <div class="pub-links">
+            ${p.links.map(([label, href]) => `<a href="${href}">${label}</a>`).join(" &middot; ")}
+          </div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("pubFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll("#pubFilters .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderPubs(btn.dataset.filter);
+    });
+    renderPubs("all");
+
+    // Render podcast guests
+    const guestContainer = document.getElementById("guestContainer");
+    const guestSearch = document.getElementById("guestSearch");
+    const toggleGuestsBtn = document.getElementById("toggleGuests");
+    let showAllGuests = false;
+
+    function renderGuests() {
+      const q = guestSearch.value.trim().toLowerCase();
+      const filtered = GUESTS.filter(g => !q || `${g.name} ${g.desc} ${g.tier} ${g.date}`.toLowerCase().includes(q));
+      const limit = (q || showAllGuests) ? filtered.length : 18;
+      const shown = filtered.slice(0, limit);
+      const grouped = new Map();
+      for (const g of shown) {
+        if (!grouped.has(g.tier)) grouped.set(g.tier, []);
+        grouped.get(g.tier).push(g);
+      }
+      let html = "";
+      for (const [tier, rows] of grouped.entries()) {
+        html += `<div class="tier-title">${tier}</div><div class="guest-list">`;
+        html += rows.map(g => `
+          <div class="guest-row">
+            <div class="guest-head">
+              <span class="guest-name">${g.name}</span>
+              <span class="guest-tags">
+                ${g.cites ? `<span class="cite-tag">${g.cites} cites</span>` : ""}
+                <a href="${g.ep}">Episode &middot; ${g.date}</a>
+                ${g.wiki ? `&middot; <a href="${g.wiki}">Wiki</a>` : ""}
+              </span>
+            </div>
+            <div class="guest-desc">${g.desc}</div>
+          </div>
+        `).join("");
+        html += `</div>`;
+      }
+      guestContainer.innerHTML = html || `<p style="color:var(--muted)">No matching guests.</p>`;
+      toggleGuestsBtn.style.display = (q || filtered.length <= 18) ? "none" : "inline-block";
+      toggleGuestsBtn.textContent = showAllGuests ? "Show top 18 guests" : `Show all ${filtered.length} guests`;
+    }
+    guestSearch.addEventListener("input", renderGuests);
+    toggleGuestsBtn.addEventListener("click", () => { showAllGuests = !showAllGuests; renderGuests(); });
+    renderGuests();
+
+    // Render repos
+    const repoGrid = document.getElementById("repoGrid");
+    repoGrid.innerHTML = REPOS.map(r => `
+      <div class="repo-card">
+        <div>
+          <h3><a href="${r.url}">${r.name}</a><span class="cite-tag">${r.stars}</span></h3>
+          <p>${r.desc}</p>
+        </div>
+        <div class="cmd-box" title="Click to copy command" data-cmd="${r.cmd}"><code>${r.cmd}</code></div>
+      </div>
+    `).join("");
+    repoGrid.addEventListener("click", (e) => {
+      const box = e.target.closest(".cmd-box");
+      if (!box) return;
+      const cmd = box.dataset.cmd;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(cmd).then(() => {
+          const orig = box.innerHTML;
+          box.innerHTML = "<code>Copied!</code>";
+          setTimeout(() => { box.innerHTML = orig; }, 900);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
